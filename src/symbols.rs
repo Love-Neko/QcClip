@@ -4,18 +4,16 @@ use std::sync::OnceLock;
 #[repr(u32)]
 pub(crate) enum SymbolGroupId {
     Recent,
-    HappyCelebrate,
-    EncouragePraise,
-    GratefulFriendly,
-    ComfortEmpathy,
-    CuteShy,
-    FunnyTeasing,
-    DailyRest,
-    AnimalMascot,
-    ThinkingAnalyze,
-    SurprisedShock,
-    HelplessSigh,
-    ApologyBow,
+    Happy,
+    Sad,
+    Angry,
+    Surprised,
+    Speechless,
+    Kiss,
+    Hug,
+    Cute,
+    Cheer,
+    Cat,
 }
 
 #[derive(Clone, Copy, Debug)]
@@ -28,68 +26,58 @@ pub(crate) struct SymbolGroupDefinition {
 pub(crate) const SYMBOL_GROUPS: &[SymbolGroupDefinition] = &[
     SymbolGroupDefinition {
         id: SymbolGroupId::Recent,
-        icon: "clock",
-        label_key: "symbol.recent",
+        icon: "",
+        label_key: "kaomoji.recent",
     },
     SymbolGroupDefinition {
-        id: SymbolGroupId::HappyCelebrate,
-        icon: "confetti",
-        label_key: "kaomoji.happy_celebrate",
+        id: SymbolGroupId::Happy,
+        icon: "",
+        label_key: "kaomoji.happy",
     },
     SymbolGroupDefinition {
-        id: SymbolGroupId::EncouragePraise,
-        icon: "thumb-up",
-        label_key: "kaomoji.encourage_praise",
+        id: SymbolGroupId::Sad,
+        icon: "",
+        label_key: "kaomoji.sad",
     },
     SymbolGroupDefinition {
-        id: SymbolGroupId::GratefulFriendly,
-        icon: "heart",
-        label_key: "kaomoji.grateful_friendly",
+        id: SymbolGroupId::Angry,
+        icon: "",
+        label_key: "kaomoji.angry",
     },
     SymbolGroupDefinition {
-        id: SymbolGroupId::ComfortEmpathy,
-        icon: "sun",
-        label_key: "kaomoji.comfort_empathy",
+        id: SymbolGroupId::Surprised,
+        icon: "",
+        label_key: "kaomoji.surprised",
     },
     SymbolGroupDefinition {
-        id: SymbolGroupId::CuteShy,
-        icon: "mood-bluz",
-        label_key: "kaomoji.cute_shy",
+        id: SymbolGroupId::Speechless,
+        icon: "",
+        label_key: "kaomoji.speechless",
     },
     SymbolGroupDefinition {
-        id: SymbolGroupId::FunnyTeasing,
-        icon: "mood-wink",
-        label_key: "kaomoji.funny_teasing",
+        id: SymbolGroupId::Kiss,
+        icon: "",
+        label_key: "kaomoji.kiss",
     },
     SymbolGroupDefinition {
-        id: SymbolGroupId::DailyRest,
-        icon: "coffee",
-        label_key: "kaomoji.daily_rest",
+        id: SymbolGroupId::Hug,
+        icon: "",
+        label_key: "kaomoji.hug",
     },
     SymbolGroupDefinition {
-        id: SymbolGroupId::AnimalMascot,
-        icon: "paw",
-        label_key: "kaomoji.animal_mascot",
+        id: SymbolGroupId::Cute,
+        icon: "",
+        label_key: "kaomoji.cute",
     },
     SymbolGroupDefinition {
-        id: SymbolGroupId::ThinkingAnalyze,
-        icon: "bulb",
-        label_key: "kaomoji.thinking_analyze",
+        id: SymbolGroupId::Cheer,
+        icon: "",
+        label_key: "kaomoji.cheer",
     },
     SymbolGroupDefinition {
-        id: SymbolGroupId::SurprisedShock,
-        icon: "mood-surprised",
-        label_key: "kaomoji.surprised_shock",
-    },
-    SymbolGroupDefinition {
-        id: SymbolGroupId::HelplessSigh,
-        icon: "mood-confuzed",
-        label_key: "kaomoji.helpless_sigh",
-    },
-    SymbolGroupDefinition {
-        id: SymbolGroupId::ApologyBow,
-        icon: "pray",
-        label_key: "kaomoji.apology_bow",
+        id: SymbolGroupId::Cat,
+        icon: "",
+        label_key: "kaomoji.cat",
     },
 ];
 
@@ -122,16 +110,16 @@ mod tests {
     #[test]
     fn loads_classified_kaomoji() {
         let data = data();
-        assert_eq!(data.items.len(), 823);
+        assert_eq!(data.items.len(), 196);
         assert!(
             data.items
                 .iter()
-                .any(|item| item.category == SymbolGroupId::HappyCelebrate)
+                .any(|item| item.category == SymbolGroupId::Happy)
         );
         assert!(
             data.items
                 .iter()
-                .any(|item| item.category == SymbolGroupId::AnimalMascot)
+                .any(|item| item.category == SymbolGroupId::Cat)
         );
     }
 }

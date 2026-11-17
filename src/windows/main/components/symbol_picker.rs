@@ -29,11 +29,12 @@ pub(crate) fn render(
     let horizontal_categories = config_runtime::clipboard_config(cx)
         .window_position
         .uses_horizontal_list();
-    let columns = symbol_layout::grid_columns(
+    let columns = symbol_layout::grid_columns_with_sidebar_width(
         main,
         window,
         110.0, // Kaomoji card min width
         horizontal_categories,
+        symbol_sidebar::TEXT_TAB_BAR_WIDTH,
     );
     let rows = Rc::new(build_rows(main, data, columns, &translator));
 
@@ -81,20 +82,11 @@ pub(crate) fn render(
         };
         this.select_symbol_group(category, window, cx);
     });
-    let category_area_width =
-        f32::from(window.viewport_size().width) / crate::ui::scale::window_scale(window) / 2.0;
-    let show_category_labels = horizontal_categories
-        && symbol_sidebar::horizontal_labels_fit(
-            sidebar_items.iter().map(|item| item.label.as_str()),
-            category_area_width,
-            16.0,
-        );
-    let sidebar = symbol_sidebar::render(
+    let sidebar = symbol_sidebar::render_text_only(
         &sidebar_items,
         main.symbol_group as u32,
         sidebar_handler,
         horizontal_categories,
-        show_category_labels,
         cx,
     );
     let search_box = symbol_search::render(main, window, cx, None);

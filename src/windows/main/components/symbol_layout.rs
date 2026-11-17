@@ -58,6 +58,22 @@ pub(crate) fn grid_columns(
     cell_min_width: f32,
     horizontal_categories: bool,
 ) -> u16 {
+    grid_columns_with_sidebar_width(
+        main,
+        window,
+        cell_min_width,
+        horizontal_categories,
+        TAB_BAR_HEIGHT,
+    )
+}
+
+pub(crate) fn grid_columns_with_sidebar_width(
+    main: &MainWindow,
+    window: &Window,
+    cell_min_width: f32,
+    horizontal_categories: bool,
+    sidebar_width: f32,
+) -> u16 {
     let viewport_width =
         f32::from(window.viewport_size().width) / crate::ui::scale::window_scale(window);
     let main_sidebar_width = if !horizontal_categories && uses_sidebar_layout(viewport_width) {
@@ -68,7 +84,7 @@ pub(crate) fn grid_columns(
     let category_sidebar_width = if horizontal_categories {
         0.0
     } else {
-        TAB_BAR_HEIGHT
+        sidebar_width
     };
     let grid_padding = 4.0;
     let grid_gap = 2.0;
