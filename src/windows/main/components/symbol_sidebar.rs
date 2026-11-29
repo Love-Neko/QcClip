@@ -16,6 +16,8 @@ use crate::{config_runtime, ui::hover_icon, windows::main::state::MainWindow};
 
 pub(crate) const TAB_BAR_HEIGHT: f32 = 36.0;
 pub(crate) const TAB_BUTTON_HEIGHT: f32 = 28.0;
+pub(crate) const TEXT_TAB_BAR_WIDTH: f32 = 52.0;
+pub(crate) const TEXT_TAB_BUTTON_WIDTH: f32 = 44.0;
 
 #[derive(Clone)]
 pub(crate) struct SymbolSidebarItem {
@@ -80,6 +82,24 @@ pub(crate) fn active_indicator_at(
     color: gpui::Hsla,
     animations_enabled: bool,
 ) -> impl IntoElement {
+    active_indicator_sized(
+        id,
+        index,
+        top_offset,
+        TAB_BUTTON_HEIGHT,
+        color,
+        animations_enabled,
+    )
+}
+
+fn active_indicator_sized(
+    id: impl Into<ElementId>,
+    index: usize,
+    top_offset: f32,
+    width: f32,
+    color: gpui::Hsla,
+    animations_enabled: bool,
+) -> impl IntoElement {
     let top = top_offset + index as f32 * (TAB_BUTTON_HEIGHT + 4.0);
     let id = id.into();
 
@@ -87,7 +107,7 @@ pub(crate) fn active_indicator_at(
         .absolute()
         .left(ui_rem(4.0))
         .top(ui_rem(top))
-        .w(ui_rem(TAB_BUTTON_HEIGHT))
+        .w(ui_rem(width))
         .h(ui_rem(TAB_BUTTON_HEIGHT))
         .flex()
         .items_center()
@@ -128,10 +148,50 @@ pub(crate) fn render(
     show_labels: bool,
     cx: &mut Context<MainWindow>,
 ) -> AnyElement {
+    render_inner(
+        items,
+        active_id,
+        on_select,
+        horizontal,
+        show_labels,
+        false,
+        cx,
+    )
+}
+
+pub(crate) fn render_text_only(
+    items: &[SymbolSidebarItem],
+    active_id: u32,
+    on_select: SymbolSidebarSelectHandler,
+    horizontal: bool,
+    cx: &mut Context<MainWindow>,
+) -> AnyElement {
+    render_inner(items, active_id, on_select, horizontal, true, true, cx)
+}
+
+fn render_inner(
+    items: &[SymbolSidebarItem],
+    active_id: u32,
+    on_select: SymbolSidebarSelectHandler,
+    horizontal: bool,
+    show_labels: bool,
+    text_only: bool,
+    cx: &mut Context<MainWindow>,
+) -> AnyElement {
     let theme = cx.theme().colors;
     let animations_enabled =
         config_runtime::animation_enabled(cx, crate::config::AnimationKind::SingleSelectIndicator);
     let active_index = items.iter().position(|item| item.id == active_id);
+    let sidebar_width = if text_only {
+        TEXT_TAB_BAR_WIDTH
+    } else {
+        TAB_BAR_HEIGHT
+    };
+    let button_width = if text_only {
+        TEXT_TAB_BUTTON_WIDTH
+    } else {
+        TAB_BUTTON_HEIGHT
+    };
     let buttons = items
         .iter()
         .map(|item| {
@@ -152,11 +212,42 @@ pub(crate) fn render(
                 .items_center()
                 .rounded_lg()
                 .cursor_pointer()
-                .managed_tooltip(move |window, cx| Tooltip::new(label.clone()).build(window, cx))
                 .on_click(cx.listener(move |this, _, window, cx| {
                     on_select(this, item_id, window, cx);
                 }));
-            button = if horizontal && show_labels {
+            if !text_only {
+                button = button
+                    .managed_tooltip(move |window, cx| Tooltip::new(label.clone()).build(window, cx));
+            }
+            button = if text_only && horizontal {
+                button
+                    .h(ui_rem(TAB_BUTTON_HEIGHT))
+                    .min_w_auto()
+                    .flex_none()
+                    .justify_center()
+                    .px_2()
+                    .child(
+                        div()
+                            .whitespace_nowrap()
+                            .text_size(ui_rem(12.0))
+                            .text_color(color)
+                            .child(item.label.clone()),
+                    )
+            } else if text_only {
+                button
+                    .w(ui_rem(TEXT_TAB_BUTTON_WIDTH))
+                    .h(ui_rem(TAB_BUTTON_HEIGHT))
+                    .flex_none()
+                    .justify_center()
+                    .px_1()
+                    .child(
+                        div()
+                            .truncate()
+                            .text_size(ui_rem(12.0))
+                            .text_color(color)
+                            .child(item.label.clone()),
+                    )
+            } else if horizontal && show_labels {
                 button
                     .h(ui_rem(TAB_BUTTON_HEIGHT))
                     .min_w_auto()
@@ -212,8 +303,8 @@ pub(crate) fn render(
             .into_any_element()
     } else {
         div()
-            .w(ui_rem(TAB_BAR_HEIGHT))
-            .min_w(ui_rem(TAB_BAR_HEIGHT))
+            .w(ui_rem(sidebar_width))
+            .min_w(ui_rem(sidebar_width))
             .h_full()
             .flex()
             .flex_col()
@@ -224,9 +315,11 @@ pub(crate) fn render(
             .py_1()
             .bg(theme.tab_bar)
             .when_some(active_index, |this, index| {
-                this.child(active_indicator(
+                this.child(active_indicator_sized(
                     "symbol-sidebar-active-indicator",
                     index,
+                    4.0,
+                    button_width,
                     theme.primary,
                     animations_enabled,
                 ))
@@ -245,8 +338,8 @@ pub(crate) fn render(
             .border_color(theme.border);
     } else {
         root = root
-            .w(ui_rem(TAB_BAR_HEIGHT))
-            .min_w(ui_rem(TAB_BAR_HEIGHT))
+            .w(ui_rem(sidebar_width))
+            .min_w(ui_rem(sidebar_width))
             .child(
                 div()
                     .absolute()

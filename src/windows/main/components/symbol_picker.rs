@@ -30,11 +30,12 @@ pub(crate) fn render(
     let horizontal_categories = config_runtime::clipboard_config(cx)
         .window_position
         .uses_horizontal_list();
-    let columns = symbol_layout::grid_columns(
+    let columns = symbol_layout::grid_columns_with_sidebar_width(
         main,
         window,
-        symbol_list::CELL_MIN_WIDTH,
+        110.0, // Kaomoji card min width
         horizontal_categories,
+        symbol_sidebar::TEXT_TAB_BAR_WIDTH,
     );
     let rows = Rc::new(build_rows(main, data, columns, &translator));
 
@@ -82,20 +83,11 @@ pub(crate) fn render(
         };
         this.select_symbol_group(category, window, cx);
     });
-    let category_area_width =
-        f32::from(window.viewport_size().width) / crate::ui::scale::window_scale(window) / 2.0;
-    let show_category_labels = horizontal_categories
-        && symbol_sidebar::horizontal_labels_fit(
-            sidebar_items.iter().map(|item| item.label.as_str()),
-            category_area_width,
-            16.0,
-        );
-    let sidebar = symbol_sidebar::render(
+    let sidebar = symbol_sidebar::render_text_only(
         &sidebar_items,
         main.symbol_group as u32,
         sidebar_handler,
         horizontal_categories,
-        show_category_labels,
         cx,
     );
     let search_box = symbol_search::render(main, window, cx, None);
@@ -230,33 +222,36 @@ fn render_symbol_item(
     cx: &mut Context<MainWindow>,
 ) -> AnyElement {
     let glyph = item.glyph.clone();
-    let tooltip = item.name.clone();
+    let tooltip = format!("{}\n{}", item.glyph, item.name);
     let item_id = ((row_index as u32) << 16) | item_index as u32;
     div()
         .id(("symbol-item", item_id))
         .h(ui_rem(symbol_list::ROW_HEIGHT))
         .w_full()
+        .px_1()
         .flex()
         .items_center()
         .justify_center()
         .rounded_lg()
         .cursor_pointer()
-        .managed_tooltip(move |window, cx| Tooltip::new(tooltip.clone()).build(window, cx))
+        .border_1()
+        .border_color(cx.theme().colors.border)
         .hover(|this| this.bg(cx.theme().colors.secondary_hover))
+        .managed_tooltip(move |window, cx| Tooltip::new(tooltip.clone()).build(window, cx))
         .on_click(cx.listener(move |this, _, _, cx| {
             this.paste_symbol(glyph.clone(), cx);
         }))
         .child(
             div()
-                .size(ui_rem(34.0))
+                .w_full()
+                .px_2()
                 .flex()
                 .items_center()
                 .justify_center()
                 .overflow_hidden()
                 .whitespace_nowrap()
-                .text_size(ui_rem(24.0))
-                .line_height(ui_rem(30.0))
-                .font_family("Segoe UI Symbol")
+                .text_size(ui_rem(13.0))
+                .text_color(cx.theme().colors.foreground)
                 .child(item.glyph.clone()),
         )
         .into_any_element()
